@@ -1,0 +1,20 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+appsettings.Production.json
+secrets.json
+
+## Angular
+svpet-web/node_modules/
+svpet-web/dist/
+svpet-web/.angular/
+
+## Docker
+.env
+
+## IDE
+.idea/
+.vscode/settings.json

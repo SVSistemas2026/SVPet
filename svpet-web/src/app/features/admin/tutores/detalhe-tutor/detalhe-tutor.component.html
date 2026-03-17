@@ -1,0 +1,110 @@
+@if (carregando) {
+  <div class="flex justify-content-center p-6">
+    <i class="pi pi-spin pi-spinner text-4xl text-primary"></i>
+  </div>
+}
+
+@if (!carregando && tutor) {
+  <div class="flex align-items-center gap-2 mb-3">
+    <a routerLink="/admin/tutores">
+      <p-button icon="pi pi-arrow-left" severity="secondary" [text]="true" label="Voltar" />
+    </a>
+    <h2 class="m-0">{{ tutor.nome }}</h2>
+  </div>
+
+  <div class="grid">
+
+    <!-- Dados pessoais -->
+    <div class="col-12 md:col-5">
+      <p-card header="Dados do Tutor">
+        <div class="flex flex-column gap-2 text-sm">
+          <div class="flex gap-2">
+            <span class="font-medium w-6rem">Email:</span>
+            <span>{{ tutor.email }}</span>
+          </div>
+          <div class="flex gap-2">
+            <span class="font-medium w-6rem">Telefone:</span>
+            <span>{{ tutor.telefone ?? '—' }}</span>
+          </div>
+          <p-divider />
+          <div class="flex gap-2">
+            <span class="font-medium w-6rem">Logradouro:</span>
+            <span>{{ tutor.logradouro ?? '—' }}{{ tutor.numero ? ', ' + tutor.numero : '' }}</span>
+          </div>
+          <div class="flex gap-2">
+            <span class="font-medium w-6rem">Bairro:</span>
+            <span>{{ tutor.bairro ?? '—' }}</span>
+          </div>
+          <div class="flex gap-2">
+            <span class="font-medium w-6rem">CEP:</span>
+            <span>{{ tutor.cep ?? '—' }}</span>
+          </div>
+          <div class="flex gap-2">
+            <span class="font-medium w-6rem">Cidade/UF:</span>
+            <span>{{ tutor.cidade ? tutor.cidade + '/' + tutor.estado : '—' }}</span>
+          </div>
+          <p-divider />
+          <div class="flex gap-2">
+            <span class="font-medium w-6rem">Cadastro:</span>
+            <span>{{ tutor.createdAt | date:'dd/MM/yyyy' }}</span>
+          </div>
+        </div>
+      </p-card>
+    </div>
+
+    <!-- Pets -->
+    <div class="col-12 md:col-7">
+      <p-card>
+        <ng-template pTemplate="header">
+          <div class="flex align-items-center justify-content-between px-3 pt-3">
+            <span class="font-semibold text-lg">Pets ({{ pets.total }})</span>
+            <a [routerLink]="['/admin/tutores', tutor.tutorId, 'pets', 'novo']">
+              <p-button icon="pi pi-plus" label="Novo Pet" size="small" />
+            </a>
+          </div>
+        </ng-template>
+
+        <p-table [value]="pets.items" styleClass="p-datatable-sm p-datatable-hoverable-rows"
+                 [rowHover]="true">
+          <ng-template pTemplate="header">
+            <tr>
+              <th>Nome</th>
+              <th>Espécie</th>
+              <th>Raça</th>
+              <th>Idade</th>
+              <th>Clubinho</th>
+              <th></th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-pet>
+            <tr>
+              <td class="font-medium">{{ pet.nome }}</td>
+              <td><p-tag [value]="especieLabels[pet.especie]" severity="info" /></td>
+              <td>{{ pet.raca ?? '—' }}</td>
+              <td>{{ pet.idadeAnos != null ? pet.idadeAnos + ' anos' : '—' }}</td>
+              <td>
+                <p-tag
+                  [value]="pet.clubinho ? 'Sim' : 'Não'"
+                  [severity]="pet.clubinho ? 'success' : 'secondary'" />
+              </td>
+              <td>
+                <a [routerLink]="['/admin/tutores', tutor.tutorId, 'pets', pet.petId]">
+                  <p-button icon="pi pi-file" [text]="true" size="small"
+                            pTooltip="Ver prontuário" tooltipPosition="left" />
+                </a>
+              </td>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="emptymessage">
+            <tr>
+              <td colspan="6" class="text-center text-color-secondary py-3">
+                Nenhum pet cadastrado.
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </p-card>
+    </div>
+
+  </div>
+}

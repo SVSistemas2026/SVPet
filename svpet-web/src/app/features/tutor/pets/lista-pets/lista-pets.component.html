@@ -1,0 +1,82 @@
+<p-toast />
+<p-confirmDialog />
+
+<div class="flex align-items-center justify-content-between mb-3">
+  <h2 class="m-0">Meus Pets</h2>
+  <a routerLink="/tutor/pets/novo">
+    <p-button label="Novo Pet" icon="pi pi-plus" />
+  </a>
+</div>
+
+<div class="mb-3">
+  <span class="p-input-icon-left w-full md:w-20rem">
+    <i class="pi pi-search"></i>
+    <input
+      pInputText
+      [(ngModel)]="busca"
+      (keyup.enter)="onBusca()"
+      placeholder="Buscar por nome..."
+      class="w-full" />
+  </span>
+</div>
+
+<p-table
+  [value]="resultado.items"
+  [lazy]="true"
+  [loading]="carregando"
+  [totalRecords]="resultado.total"
+  [rows]="10"
+  [paginator]="true"
+  (onLazyLoad)="onLazyLoad($event)"
+  [tableStyle]="{'min-width': '50rem'}"
+  styleClass="p-datatable-sm">
+
+  <ng-template pTemplate="header">
+    <tr>
+      <th>Nome</th>
+      <th>Espécie</th>
+      <th>Raça</th>
+      <th>Idade</th>
+      <th style="width: 8rem"></th>
+    </tr>
+  </ng-template>
+
+  <ng-template pTemplate="body" let-pet>
+    <tr>
+      <td>
+        <div class="flex align-items-center gap-2">
+          @if (pet.fotoUrl) {
+            <img [src]="pet.fotoUrl" [alt]="pet.nome"
+                 class="border-circle" style="width:32px;height:32px;object-fit:cover" />
+          } @else {
+            <i class="pi pi-heart text-primary text-xl"></i>
+          }
+          <span class="font-medium">{{ pet.nome }}</span>
+        </div>
+      </td>
+      <td>
+        <p-tag [value]="especieLabels[pet.especie]" severity="info" />
+      </td>
+      <td>{{ pet.raca ?? '—' }}</td>
+      <td>{{ pet.idadeAnos != null ? pet.idadeAnos + ' anos' : '—' }}</td>
+      <td>
+        <div class="flex gap-1 justify-content-end">
+          <p-button icon="pi pi-pencil" severity="secondary" [text]="true"
+                    (onClick)="editar(pet)" pTooltip="Editar" />
+          <p-button icon="pi pi-trash" severity="danger" [text]="true"
+                    (onClick)="confirmarRemocao(pet)" pTooltip="Remover" />
+        </div>
+      </td>
+    </tr>
+  </ng-template>
+
+  <ng-template pTemplate="emptymessage">
+    <tr>
+      <td colspan="5" class="text-center text-color-secondary py-4">
+        Nenhum pet cadastrado ainda.
+        <a routerLink="/tutor/pets/novo" class="text-primary ml-1">Cadastre o primeiro!</a>
+      </td>
+    </tr>
+  </ng-template>
+
+</p-table>

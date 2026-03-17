@@ -1,0 +1,76 @@
+<p-toast />
+<p-confirmDialog />
+
+<div class="flex align-items-center justify-content-between mb-3">
+  <h2 class="m-0">Tutores Cadastrados</h2>
+  <div class="flex align-items-center gap-3">
+    <span class="text-color-secondary">Total: {{ resultado.total }}</span>
+    <a routerLink="/admin/tutores/novo">
+      <p-button label="Novo Tutor" icon="pi pi-plus" />
+    </a>
+  </div>
+</div>
+
+<div class="mb-3">
+  <span class="p-input-icon-left w-full md:w-20rem">
+    <i class="pi pi-search"></i>
+    <input
+      pInputText
+      [(ngModel)]="busca"
+      (keyup.enter)="onBusca()"
+      placeholder="Buscar por nome ou email..."
+      class="w-full" />
+  </span>
+</div>
+
+<p-table
+  [value]="resultado.items"
+  [lazy]="true"
+  [loading]="carregando"
+  [totalRecords]="resultado.total"
+  [rows]="10"
+  [paginator]="true"
+  (onLazyLoad)="onLazyLoad($event)"
+  styleClass="p-datatable-sm"
+  [tableStyle]="{'min-width': '50rem'}">
+
+  <ng-template pTemplate="header">
+    <tr>
+      <th>Nome</th>
+      <th>Email</th>
+      <th>Cidade/UF</th>
+      <th>Telefone</th>
+      <th class="text-center">Pets</th>
+      <th style="width: 8rem"></th>
+    </tr>
+  </ng-template>
+
+  <ng-template pTemplate="body" let-tutor>
+    <tr>
+      <td class="font-medium">{{ tutor.nome }}</td>
+      <td>{{ tutor.email }}</td>
+      <td>{{ tutor.cidade ? tutor.cidade + '/' + tutor.estado : '—' }}</td>
+      <td>{{ tutor.telefone ?? '—' }}</td>
+      <td class="text-center">
+        <p-tag [value]="tutor.totalPets.toString()" severity="info" />
+      </td>
+      <td>
+        <div class="flex gap-1 justify-content-end">
+          <p-button icon="pi pi-eye" severity="secondary" [text]="true"
+                    (onClick)="verDetalhe(tutor)" pTooltip="Ver detalhes" />
+          <p-button icon="pi pi-trash" severity="danger" [text]="true"
+                    (onClick)="confirmarRemocao(tutor)" pTooltip="Remover" />
+        </div>
+      </td>
+    </tr>
+  </ng-template>
+
+  <ng-template pTemplate="emptymessage">
+    <tr>
+      <td colspan="6" class="text-center text-color-secondary py-4">
+        Nenhum tutor encontrado.
+      </td>
+    </tr>
+  </ng-template>
+
+</p-table>

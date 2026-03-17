@@ -1,0 +1,73 @@
+<p-toast />
+
+<p-card header="Meu Perfil" styleClass="max-w-3xl mx-auto">
+  @if (carregando) {
+    <div class="flex justify-content-center p-4">
+      <i class="pi pi-spin pi-spinner text-4xl text-primary"></i>
+    </div>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="salvar()" class="grid">
+
+      <div class="col-12 md:col-6 flex flex-column gap-1">
+        <label class="font-medium">Telefone</label>
+        <p-inputMask
+          formControlName="telefone"
+          mask="(99) 99999-9999"
+          placeholder="(11) 99999-0000"
+          styleClass="w-full" />
+      </div>
+
+      <div class="col-12 md:col-6 flex flex-column gap-1">
+        <label class="font-medium">CEP</label>
+        <p-inputMask
+          formControlName="cep"
+          mask="99999-999"
+          placeholder="00000-000"
+          styleClass="w-full" />
+      </div>
+
+      <div class="col-12 md:col-8 flex flex-column gap-1">
+        <label class="font-medium">Logradouro</label>
+        <input pInputText formControlName="logradouro" placeholder="Av. Paulista" class="w-full" />
+      </div>
+
+      <div class="col-12 md:col-4 flex flex-column gap-1">
+        <label class="font-medium">Número</label>
+        <input pInputText formControlName="numero" placeholder="1000" class="w-full" />
+      </div>
+
+      <div class="col-12 md:col-6 flex flex-column gap-1">
+        <label class="font-medium">Complemento</label>
+        <input pInputText formControlName="complemento" placeholder="Apto 42" class="w-full" />
+      </div>
+
+      <div class="col-12 md:col-6 flex flex-column gap-1">
+        <label class="font-medium">Bairro</label>
+        <input pInputText formControlName="bairro" placeholder="Bela Vista" class="w-full" />
+      </div>
+
+      <div class="col-12 md:col-8 flex flex-column gap-1">
+        <label class="font-medium">Cidade</label>
+        <input pInputText formControlName="cidade" placeholder="São Paulo" class="w-full" />
+      </div>
+
+      <div class="col-12 md:col-4 flex flex-column gap-1">
+        <label class="font-medium">Estado (UF)</label>
+        <input pInputText formControlName="estado" placeholder="SP" maxlength="2"
+               class="w-full" style="text-transform:uppercase" />
+        @if (form.get('estado')?.errors && form.get('estado')?.touched) {
+          <small class="p-error">UF deve ter 2 letras.</small>
+        }
+      </div>
+
+      <div class="col-12 flex justify-content-end">
+        <p-button
+          type="submit"
+          label="Salvar Perfil"
+          icon="pi pi-save"
+          [loading]="salvando" />
+      </div>
+
+    </form>
+  }
+</p-card>

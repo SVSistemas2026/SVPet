@@ -1,0 +1,115 @@
+<div class="login-page">
+
+  <!-- ═══ PAINEL ESQUERDO — Marca ═══ -->
+  <div class="brand-panel">
+
+    <!-- Decorações de fundo -->
+    <div class="bg-circle bg-circle-1"></div>
+    <div class="bg-circle bg-circle-2"></div>
+    <div class="bg-circle bg-circle-3"></div>
+
+    <div class="brand-content">
+
+      <!-- Logo -->
+      <div class="brand-logo-wrap">
+        <img src="app/public/sv-petshop-logo.svg" alt="SVPet" class="brand-logo-img"
+             onerror="this.style.display='none'" />
+      </div>
+
+      <h1 class="brand-name">SVPet</h1>
+      <p class="brand-tagline">
+        Gestão inteligente para<br>PetShops modernos
+      </p>
+
+      <!-- Features -->
+      <div class="brand-features">
+        <div class="feature-row">
+          <span class="feature-icon"><i class="pi pi-calendar"></i></span>
+          <span>Agendamentos & Clubinho</span>
+        </div>
+        <div class="feature-row">
+          <span class="feature-icon"><i class="pi pi-users"></i></span>
+          <span>Gestão de Tutores & Pets</span>
+        </div>
+        <div class="feature-row">
+          <span class="feature-icon"><i class="pi pi-chart-bar"></i></span>
+          <span>Controle Financeiro</span>
+        </div>
+        <div class="feature-row">
+          <span class="feature-icon"><i class="pi pi-comments"></i></span>
+          <span>Notificações via WhatsApp</span>
+        </div>
+      </div>
+
+      <!-- Depoimento / credibilidade -->
+      <div class="brand-quote">
+        <p>"Organização total do petshop em um só lugar."</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══ PAINEL DIREITO — Formulário ═══ -->
+  <div class="form-panel">
+    <div class="form-wrapper">
+
+      <!-- Logo mobile (só aparece em telas pequenas) -->
+      <div class="mobile-brand">
+        <img src="app/public/sv-petshop-logo.svg" alt="SVPet" style="height:44px"
+             onerror="this.style.display='none'" />
+        <span class="mobile-brand-name">SVPet</span>
+      </div>
+
+      <!-- Cabeçalho do formulário -->
+      <div class="form-header">
+        <h2 class="form-title">Bem-vindo de volta</h2>
+        <p class="form-subtitle">Acesse sua conta para continuar</p>
+      </div>
+
+      <!-- Formulário -->
+      <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-column gap-4">
+
+        @if (erroGeral) {
+          <p-message severity="error" [text]="erroGeral" styleClass="w-full" />
+        }
+
+        <div class="flex flex-column gap-1">
+          <label for="email" class="field-label">E-mail</label>
+          <input pInputText id="email" formControlName="email" type="email"
+                 placeholder="seu@email.com" class="w-full field-input"
+                 [class.ng-invalid]="emailInvalido" [class.ng-dirty]="emailInvalido" />
+          @if (emailInvalido) {
+            <small class="p-error">E-mail inválido.</small>
+          }
+        </div>
+
+        <div class="flex flex-column gap-1">
+          <label for="senha" class="field-label">Senha</label>
+          <p-password inputId="senha" formControlName="senha" placeholder="••••••••"
+                      [feedback]="false" [toggleMask]="true"
+                      styleClass="w-full" inputStyleClass="w-full field-input"
+                      [class.ng-invalid]="senhaInvalida" />
+          @if (senhaInvalida) {
+            <small class="p-error">Senha obrigatória.</small>
+          }
+        </div>
+
+        <p-button type="submit" label="Entrar" icon="pi pi-sign-in"
+                  styleClass="w-full login-btn"
+                  [loading]="carregando" />
+
+        <div class="form-register">
+          Não tem conta?
+          <a routerLink="/autenticacao/registro" class="register-link">
+            Cadastre-se
+          </a>
+        </div>
+
+      </form>
+    </div>
+
+    <!-- Rodapé -->
+    <p class="form-footer">© {{ ano }} SVPet · Todos os direitos reservados</p>
+  </div>
+
+</div>

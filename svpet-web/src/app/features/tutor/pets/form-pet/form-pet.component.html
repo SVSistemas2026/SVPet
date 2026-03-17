@@ -1,0 +1,117 @@
+<p-toast />
+
+<p-card [header]="titulo" styleClass="max-w-2xl mx-auto">
+  @if (carregando) {
+    <div class="flex justify-content-center p-4">
+      <i class="pi pi-spin pi-spinner text-4xl text-primary"></i>
+    </div>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="salvar()" class="flex flex-column gap-3">
+
+      <div class="grid">
+
+        <div class="col-12 md:col-8 flex flex-column gap-1">
+          <label class="font-medium">Nome <span class="text-red-500">*</span></label>
+          <input pInputText formControlName="nome" placeholder="Ex: Rex" class="w-full"
+                 [class.ng-invalid]="form.get('nome')?.invalid && form.get('nome')?.touched" />
+          @if (form.get('nome')?.invalid && form.get('nome')?.touched) {
+            <small class="p-error">Nome é obrigatório (máx. 100 caracteres).</small>
+          }
+        </div>
+
+        <div class="col-12 md:col-4 flex flex-column gap-1">
+          <label class="font-medium">Espécie <span class="text-red-500">*</span></label>
+          <p-dropdown
+            formControlName="especie"
+            [options]="especieOpcoes"
+            optionLabel="label"
+            optionValue="value"
+            placeholder="Selecione"
+            styleClass="w-full"
+            [class.ng-invalid]="form.get('especie')?.invalid && form.get('especie')?.touched" />
+          @if (form.get('especie')?.invalid && form.get('especie')?.touched) {
+            <small class="p-error">Selecione uma espécie.</small>
+          }
+        </div>
+
+        <div class="col-12 md:col-6 flex flex-column gap-1">
+          <label class="font-medium">Raça</label>
+          <input pInputText formControlName="raca" placeholder="Ex: Labrador" class="w-full" />
+        </div>
+
+        <div class="col-12 md:col-6 flex flex-column gap-1">
+          <label class="font-medium">Data de Nascimento</label>
+          <p-calendar
+            formControlName="dataNascimento"
+            dateFormat="dd/mm/yy"
+            [maxDate]="hoje"
+            [showIcon]="true"
+            styleClass="w-full"
+            inputStyleClass="w-full"
+            placeholder="DD/MM/AAAA" />
+        </div>
+
+        <p-divider styleClass="col-12 my-1" />
+
+        <div class="col-12 md:col-6 flex flex-column gap-1">
+          <label class="font-medium">Última Vacina</label>
+          <p-calendar
+            formControlName="ultimaVacina"
+            dateFormat="dd/mm/yy"
+            [maxDate]="hoje"
+            [showIcon]="true"
+            styleClass="w-full"
+            inputStyleClass="w-full"
+            placeholder="DD/MM/AAAA (opcional)" />
+        </div>
+
+        <div class="col-12 md:col-6 flex flex-column gap-1">
+          <label class="font-medium">Último Vermífugo</label>
+          <p-calendar
+            formControlName="ultimoVermifugo"
+            dateFormat="dd/mm/yy"
+            [maxDate]="hoje"
+            [showIcon]="true"
+            styleClass="w-full"
+            inputStyleClass="w-full"
+            placeholder="DD/MM/AAAA (opcional)" />
+        </div>
+
+        <div class="col-12 flex align-items-center gap-2 mt-1">
+          <p-checkbox formControlName="clubinho" [binary]="true" inputId="clubinho" />
+          <label for="clubinho" class="font-medium cursor-pointer">
+            Participa do Clubinho
+          </label>
+        </div>
+
+        <div class="col-12 flex flex-column gap-1">
+          <label class="font-medium">Observações</label>
+          <textarea
+            pInputTextarea
+            formControlName="observacoes"
+            rows="3"
+            placeholder="Alergias, preferências, cuidados especiais..."
+            class="w-full"></textarea>
+        </div>
+
+        <div class="col-12 flex flex-column gap-1">
+          <label class="font-medium">URL da Foto</label>
+          <input pInputText formControlName="fotoUrl"
+                 placeholder="https://..." class="w-full" />
+        </div>
+
+      </div>
+
+      <div class="flex gap-2 justify-content-end">
+        <p-button label="Cancelar" severity="secondary" [outlined]="true"
+                  type="button" (onClick)="cancelar()" />
+        <p-button
+          [label]="isEdicao ? 'Salvar Alterações' : 'Cadastrar Pet'"
+          icon="pi pi-save"
+          type="submit"
+          [loading]="salvando" />
+      </div>
+
+    </form>
+  }
+</p-card>

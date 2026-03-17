@@ -1,0 +1,103 @@
+version: "3.9"
+
+services:
+
+  mysql:
+    image: mysql:8.0
+    container_name: svpet-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root@123
+      MYSQL_DATABASE: svpet
+      MYSQL_USER: svpet
+      MYSQL_PASSWORD: svpet@123
+    ports:
+      - "3306:3306"
+    volumes:
+      - svpet_mysql_data:/var/lib/mysql
+    command: >
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_0900_ai_ci
+      --default-time-zone=+00:00
+      --sql-mode=STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-usvpet", "-psvpet@123"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  api:
+    build:
+      context: .
+      dockerfile: src/SvPet.API/Dockerfile
+    container_name: svpet-api
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: "Server=mysql;Port=3306;Database=svpet;User=svpet;Password=svpet@123;CharSet=utf8mb4;"
+      JWT__Secret: "svpet-docker-secret-32chars-minimo"
+      JWT__Issuer: "SvPet"
+      JWT__Audience: "SvPet"
+      JWT__ExpiresInSeconds: "900"
+      Cors__FrontOrigin: "http://localhost:4200"
+      Seed__AdminEmail: "admin@svpet.com.br"
+      Seed__AdminSenha: "Admin@123"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+  evolution-api:
+    image: atendai/evolution-api:latest
+    container_name: svpet-evolution
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      SERVER_URL: "http://localhost:8080"
+      # Chave de autenticação — use essa mesma no painel /admin/notificacoes/configuracao
+      AUTHENTICATION_API_KEY: "svpet-evolution-key"
+      AUTHENTICATION_EXPOSE_IN_FETCH_INSTANCES: "true"
+      # Armazenamento em arquivo local (sem banco extra)
+      DATABASE_ENABLED: "false"
+      DATABASE_PROVIDER: "postgresql"
+      # Store desativado para manter leve
+      STORE_MESSAGES: "false"
+      STORE_MESSAGE_UP: "false"
+      STORE_CONTACTS: "false"
+      STORE_CHATS: "false"
+      # QR Code via API (não via webhook obrigatório)
+      QRCODE_LIMIT: "30"
+      QRCODE_COLOR: "#198754"
+      # Logs
+      LOG_LEVEL: "ERROR,WARN,DEBUG,INFO,LOG,VERBOSE,DARK,WEBHOOKS"
+      LOG_COLOR: "true"
+    volumes:
+      - evolution_instances:/evolution/instances
+      - evolution_store:/evolution/store
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+
+volumes:
+  svpet_mysql_data:
+    driver: local
+  evolution_instances:
+    driver: local
+  evolution_store:
+    driver: local
+
+networks:
+  default:
+    name: svpet-network
